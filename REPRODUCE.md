@@ -98,4 +98,8 @@ The runner hashes each file, checks its byte size when recorded, validates the l
 
 Run `configs/locomo-ax0s-bcd8710.toml` only after its source guard resolves to that clean checkout. The AX0S adapter also binds every recall environment value from the config before importing ax0s-memory and before each query. The older AX0S config explicitly unsets those values. The other full configurations document the frozen competitor conditions and use the same tier-3 model and hardware guard.
 
+### Category 5 scoring
+
+From this revision on, the runner scores Category 5 with the `locomo-cat5-abstention-v1` rule and records `category_5_rubric` in the receipt. Category 1 to 4 results stay comparable with the published rows. Category 5 and overall totals do not: the published v1 totals graded Category 5 against the distractor answer (see the Category 5 regrade in [RESULTS.md](RESULTS.md)). To reproduce the published v1 totals exactly, run from commit `9004d9b096cd4419015d3c29e92a4cc1a0267445`, the last revision before this change, and label the result as v1 scoring.
+
 Tier 3 proves a same-protocol condition result on the full frame. One run does not prove variance, managed-product quality, production latency, or a vendor headline.
