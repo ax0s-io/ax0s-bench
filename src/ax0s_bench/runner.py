@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .abstention import RUBRIC_ID as CAT5_RUBRIC_ID
+from .abstention import is_abstention
 from .adapters import make_adapter
 from .api import OpenAIChatClient, probe_models
 from .config import Config
@@ -172,12 +174,13 @@ def run(config: Config, repo: Path) -> tuple[Path, Path]:
         questions = sample["qa"][: int(config.run["questions_per_conversation"])]
         for local_index, qa in enumerate(questions):
             prediction = adapter.answer(qa["question"], question_index=global_index)
-            grade = judge.grade(
-                qa["question"],
-                str(qa.get("answer", qa.get("adversarial_answer"))),
-                prediction["content"],
-                question_index=global_index,
-            )
+            category_5 = qa.get("category") == 5
+            if category_5:
+                # Adversarial rows expect abstention; never judge against the distractor.
+                abstained = is_abstention(prediction["content"])
+                grade = {"score": int(abstained), "verdict": "correct" if abstained else "incorrect", "rubric": CAT5_RUBRIC_ID}
+            else:
+                grade = judge.grade(qa["question"], str(qa["answer"]), prediction["content"], question_index=global_index)
             rows.append(
                 {
                     "question_index": global_index,
@@ -185,7 +188,9 @@ def run(config: Config, repo: Path) -> tuple[Path, Path]:
                     "conversation_question_index": local_index,
                     "category": qa.get("category"),
                     "question": qa["question"],
-                    "gold_answer": qa.get("answer", qa.get("adversarial_answer")),
+                    "gold_answer": qa.get("answer"),
+                    **({"expected_behavior": "abstain"} if category_5 else {}),
+                    **({"adversarial_answer": qa["adversarial_answer"]} if category_5 and "adversarial_answer" in qa else {}),
                     "evidence": qa.get("evidence", []),
                     "prediction": prediction["content"],
                     "answer_metadata": {key: value for key, value in prediction.items() if key != "content"},
@@ -238,6 +243,7 @@ def run(config: Config, repo: Path) -> tuple[Path, Path]:
         "answer_model": answer_client.disclosure(),
         "judge_model": judge_client.disclosure(),
         "judge_prompt": {"path": config.run["judge_prompt"], "sha256": hashlib.sha256(judge_prompt.read_bytes()).hexdigest()},
+        "category_5_rubric": CAT5_RUBRIC_ID,
         "server_models_probe": server_disclosure,
         "tier3_attestation": tier3_attestation,
         "egress_guard": egress_guard.disclosure(),
@@ -263,6 +269,7 @@ def run(config: Config, repo: Path) -> tuple[Path, Path]:
                 "conversation_id": rows[index]["conversation_id"],
                 "question": rows[index]["question"],
                 "gold_answer": rows[index]["gold_answer"],
+                **({"expected_behavior": rows[index]["expected_behavior"]} if "expected_behavior" in rows[index] else {}),
                 "prediction": rows[index]["prediction"],
                 "judge": rows[index]["judge"],
                 "secondary_judge": None,

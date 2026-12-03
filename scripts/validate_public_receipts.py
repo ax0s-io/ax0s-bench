@@ -4,11 +4,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
-
 from ax0s_bench.runner import verify_hashed_json
 
-FORBIDDEN_KEYS = {"question", "gold_answer", "evidence", "text", "content", "raw_response", "rationale", "hostname"}
+FORBIDDEN_KEYS = {
+    "question", "gold_answer", "adversarial_answer", "evidence", "text", "content", "raw_response", "rationale", "hostname"
+}
 EXPECTED_DATASET_SHA256 = "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4"
 
 
@@ -28,6 +28,8 @@ def walk(value, path="$"):
 
 
 def main() -> None:
+    from jsonschema import Draft202012Validator
+
     repo = Path(__file__).resolve().parent.parent
     result_schema = json.loads((repo / "schemas/redacted-receipt-v1.schema.json").read_text())
     calibration_schema = json.loads((repo / "schemas/redacted-calibration-v1.schema.json").read_text())
@@ -69,7 +71,17 @@ def main() -> None:
         assert all(decision["secondary_judge"] is None for decision in payload["decisions"])
         list(walk(payload))
         verify_hashed_json(path)
-    print(f"public receipts: OK ({len(receipts)} results, {len(calibrations)} calibration samples, {len(failures)} failures)")
+    regrades = sorted((repo / "receipts/regrade").glob("*.json"))
+    assert {path.stem for path in regrades} == {f"cat5-abstention-v1-{path.stem}" for path in receipts}
+    for path in regrades:
+        payload = json.loads(path.read_text())
+        assert payload["schema_version"] == "ax0s-bench-cat5-regrade-v1"
+        list(walk(payload))
+        verify_hashed_json(path)
+    print(
+        f"public receipts: OK ({len(receipts)} results, {len(calibrations)} calibration samples, "
+        f"{len(failures)} failures, {len(regrades)} regrades)"
+    )
 
 
 if __name__ == "__main__":

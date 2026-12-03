@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 DROP_KEYS = {
-    "question", "gold_answer", "evidence", "text", "content", "raw_response",
+    "question", "gold_answer", "adversarial_answer", "evidence", "text", "content", "raw_response",
     "rationale", "query", "prompt", "source_path", "store_path", "local_path",
     "path", "hostname", "host", "repo", "repository_path", "endpoint",
 }
@@ -71,6 +71,7 @@ def redact(payload: dict[str, Any], *, label: str, full_raw_sha256: str, tier: i
             if isinstance(values, list) and len(values) > 20:
                 retrieval[f"{key}_count_before_public_limit"] = len(values)
                 retrieval[key] = values[:20]
+        judge = row["judge"]
         rows.append({
             "question_index": row["question_index"],
             "conversation_id": row["conversation_id"],
@@ -80,7 +81,11 @@ def redact(payload: dict[str, Any], *, label: str, full_raw_sha256: str, tier: i
             "gold_answer_sha256": value_sha256(row.get("gold_answer")),
             "prediction": row.get("prediction"),
             "retrieval_and_timing_metadata": metadata,
-            "judge": {"score": row["judge"]["score"], "verdict": row["judge"].get("verdict")},
+            "judge": {
+                "score": judge["score"],
+                "verdict": judge.get("verdict"),
+                **({"rubric": judge["rubric"]} if "rubric" in judge else {}),
+            },
         })
 
     full_content_hash = payload.get("content_hash", {}).get("value")
@@ -119,6 +124,8 @@ def redact(payload: dict[str, Any], *, label: str, full_raw_sha256: str, tier: i
         "aggregate": payload.get("aggregate"),
         "questions": rows,
     }
+    if "category_5_rubric" in payload:
+        public["category_5_rubric"] = payload["category_5_rubric"]
     public["content_hash"] = {
         "algorithm": "sha256-canonical-json-excluding-content_hash",
         "value": value_sha256(public),

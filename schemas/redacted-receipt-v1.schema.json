@@ -102,6 +102,9 @@
     "aggregate": {
       "type": "object"
     },
+    "category_5_rubric": {
+      "type": "string"
+    },
     "questions": {
       "type": "array",
       "items": {
@@ -143,7 +146,12 @@
             "type": "object"
           },
           "judge": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "rubric": {
+                "type": "string"
+              }
+            }
           }
         }
       }
