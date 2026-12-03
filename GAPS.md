@@ -8,6 +8,7 @@ These limits apply to AX0S's own August 2026 evaluation, not an independent asse
 - One local Qwen model answered and judged. There was no condition-specific independent secondary judge.
 - There is one run per condition. Temperature zero and fixed seeds reduce variance but do not guarantee byte-identical GPU inference.
 - Category 5 is adversarial and is reported separately from categories 1 to 4.
+- The v1 Category 5 judge scored predictions against the distractor instead of checking for abstention. Use the [`locomo-cat5-abstention-v1` regrade](RESULTS.md#category-5-regrade-locomo-cat5-abstention-v1). Every condition abstains on about 97% of Category 5.
 - CPU-forced embeddings and reranking make these retrieval-quality results, not production-latency measurements.
 - A third-party audit has alleged LoCoMo answer-key defects. AX0S did not reproduce that audit or change any key. Each score means agreement with the pinned key under the frozen rubric, not ground-truth factual accuracy.
 

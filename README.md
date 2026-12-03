@@ -13,9 +13,9 @@ These rules apply to every result in this repository:
 - cat-5 reported separately
 - condition comparison not managed-product ranking
 
-These are historical results from August 2026, not measurements of today's systems. AX0S scored 871/1,986, or 43.86%, on August 25 at `bcd8710` with the cross-encoder configuration used in production at the time. The earlier AX0S condition scored 792/1,986, or 39.88%, on August 20 at `a2700dd` without the cross-encoder. Hindsight OSS 0.9.1 scored 721/1,986, or 36.30%, on August 22. Mem0 OSS 2.0.18 scored 388/1,986, or 19.54%, on August 19. Dates are completion dates in US Central time; full timestamps and harness revisions are in [RESULTS.md](RESULTS.md).
+These are historical results from August 2026, not measurements of today's systems. The v1 totals below include Category 5 rows graded against the wrong reference. AX0S scored 871/1,986, or 43.86%, on August 25 at `bcd8710` with the cross-encoder configuration used in production at the time. The earlier AX0S condition scored 792/1,986, or 39.88%, on August 20 at `a2700dd` without the cross-encoder. Hindsight OSS 0.9.1 scored 721/1,986, or 36.30%, on August 22. Mem0 OSS 2.0.18 scored 388/1,986, or 19.54%, on August 19. Dates are completion dates in US Central time; full timestamps and harness revisions are in [RESULTS.md](RESULTS.md).
 
-AX0S scores lower than Hindsight on categories 2 and 3 in both documented AX0S conditions. Category 5 is adversarial and appears separately from categories 1 to 4. See [RESULTS.md](RESULTS.md) and [GAPS.md](GAPS.md) before quoting a number.
+AX0S scores lower than Hindsight on categories 2 and 3 in both documented AX0S conditions. Compare systems on categories 1 to 4. Use the [abstention regrade](RESULTS.md#category-5-regrade-locomo-cat5-abstention-v1) for the adversarial Category 5 questions. See [RESULTS.md](RESULTS.md) and [GAPS.md](GAPS.md) before quoting a number.
 
 ## What is here
 
@@ -25,6 +25,7 @@ AX0S scores lower than Hindsight on categories 2 and 3 in both documented AX0S c
 - `receipts/redacted/`: one dataset-text-free result receipt for each scored system or AX0S condition.
 - `receipts/calibration/`: redacted 40-item judge samples. `secondary_judge` is empty by design.
 - `receipts/failures/`: redacted Graphiti and pinned-Mem0 failure receipts.
+- `receipts/regrade/`: Category 5 abstention regrades of the redacted receipts under `locomo-cat5-abstention-v1`, with no model calls.
 - `schemas/`: the public receipt schema.
 - `REPRODUCE.md`: three reproduction tiers and their limits.
 - `GAPS.md`, `DIAGNOSIS.md`, and `JUDGE_NOTES.md`: fairness and failure disclosures.
